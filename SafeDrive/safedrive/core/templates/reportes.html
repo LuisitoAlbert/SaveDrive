@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes | Safe Drive</title>
+
+    <link rel="stylesheet" href="{% static 'menu.css' %}">
+    <link rel="stylesheet" href="{% static 'reportes.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Estilo para el botón de cerrar sesión arriba a la derecha */
+        .logout-top {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            text-decoration: none;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .logout-top:hover {
+            background: #e74c3c;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo-container">
+            <img src="{% static 'img/sf.png' %}" alt="Logo">
+            <span>Safe Drive</span>
+        </div>
+
+        <nav>
+            <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i> Inicio
+            </a>
+            <a href="/pre_salida/" class="{% if '/pre_salida/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-file-pen"></i> Pre-registro de Salida
+            </a>
+            <a href="/salida/" class="{% if '/salida/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Registro de Salida
+            </a>
+            <a href="/llegada/" class="{% if '/llegada/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Registro de Llegada
+            </a>
+            <a href="/bitacoras/" class="{% if '/bitacoras/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-book"></i> Consulta de Bitácoras
+            </a>
+            <a href="/reportes/" class="{% if '/reportes/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i> Reportes
+            </a>
+            <a href="/vehiculos/" class="{% if '/vehiculos/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-car"></i> Vehículos
+            </a>
+            <a href="/usuarios/" class="{% if '/usuarios/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-users-gear"></i> Usuarios
+            </a>
+            <a href="/conductores/" class="{% if '/conductores/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-id-card"></i> Conductores
+            </a>
+            <a href="/mantenimiento/" class="{% if '/mantenimiento/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-screwdriver-wrench"></i> Mantenimiento
+            </a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <a href="/logout/" class="logout-top">Cerrar Sesión</a>
+
+        <h1>Análisis y Reportes</h1>
+
+        <div class="cards">
+            <div class="card-box">
+                <h3>Hoy</h3>
+                <span>{{ diario }}</span>
+            </div>
+            <div class="card-box">
+                <h3>Semana</h3>
+                <span>{{ semanal }}</span>
+            </div>
+            <div class="card-box">
+                <h3>Mes</h3>
+                <span>{{ mensual }}</span>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card-box">
+                <h3><i class="fa-solid fa-road" style="color:#6b5b95;"></i> Total KM</h3>
+                <span>{{ total_km }}</span>
+            </div>
+
+            <div class="card-box">
+                <h3><i class="fa-solid fa-calculator" style="color:#6b5b95;"></i> Promedio KM</h3>
+                <span>{{ promedio_km }}</span>
+            </div>
+
+            <div class="card-box">
+                <h3><i class="fa-solid fa-circle-check" style="color:#2ecc71;"></i> Completados</h3>
+                <span>{{ completados }}</span>
+            </div>
+
+            <div class="card-box">
+                <h3><i class="fa-solid fa-clock" style="color:#f39c12;"></i> Pendientes</h3>
+                <span>{{ pendientes }}</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Actividad de Viajes (Últimos 7 días)</h2>
+            <div style="position: relative; height:40vh; width:100%;">
+                <canvas id="grafica"></canvas>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    const labels = {{ dias|safe }};
+    const dataValues = {{ datos|safe }};
+
+    const ctx = document.getElementById('grafica').getContext('2d');
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(107, 91, 149, 0.4)');
+    gradient.addColorStop(1, 'rgba(107, 91, 149, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Viajes Realizados',
+                data: dataValues,
+                borderColor: '#6b5b95',
+                borderWidth: 3,
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.4, // Suavizado de curva
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#6b5b95',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#f5f5f5' },
+                    ticks: { color: '#888' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#888' }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

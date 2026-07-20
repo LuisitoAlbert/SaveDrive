@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Bitácoras | Safe Drive</title>
+
+    <link rel="stylesheet" href="{% static 'menu.css' %}">
+    <link rel="stylesheet" href="{% static 'bitacoras.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .opciones { display: flex; gap: 15px; margin-bottom: 25px; }
+        .seccion { display: none; }
+        .seccion.active { display: block; }
+        canvas { max-width: 600px; margin-top: 20px; }
+        
+        /* Estilo para el botón de cerrar sesión arriba a la derecha */
+        .logout-top {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            text-decoration: none;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .logout-top:hover {
+            background: #e74c3c;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo-container">
+            <img src="{% static 'img/sf.png' %}" alt="Logo">
+            <span>Safe Drive</span>
+        </div>
+
+        <nav>
+            <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i> Inicio
+            </a>
+            <a href="/pre_salida/" class="{% if '/pre_salida/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-file-pen"></i> Pre-registro de Salida
+            </a>
+            <a href="/salida/" class="{% if '/salida/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Registro de Salida
+            </a>
+            <a href="/llegada/" class="{% if '/llegada/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Registro de Llegada
+            </a>
+            <a href="/bitacoras/" class="{% if '/bitacoras/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-book"></i> Consulta de Bitácoras
+            </a>
+            <a href="/reportes/" class="{% if '/reportes/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i> Reportes
+            </a>
+            <a href="/vehiculos/" class="{% if '/vehiculos/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-car"></i> Vehículos
+            </a>
+            <a href="/usuarios/" class="{% if '/usuarios/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-users-gear"></i> Usuarios
+            </a>
+            <a href="/conductores/" class="{% if '/conductores/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-id-card"></i> Conductores
+            </a>
+            <a href="/mantenimiento/" class="{% if '/mantenimiento/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-screwdriver-wrench"></i> Mantenimiento
+            </a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <a href="/logout/" class="logout-top">Cerrar Sesión</a>
+
+        <h1>Consulta de Bitácoras</h1>
+
+        <div class="opciones">
+            <button class="btn" onclick="mostrar('lista')">Lista</button>
+            <button class="btn" onclick="mostrar('busqueda')">Buscar</button>
+            <button class="btn" onclick="mostrar('ranking')">Ranking</button>
+        </div>
+
+        <div id="lista" class="card seccion active">
+            <h2>Listado General</h2>
+
+            <div class="filtro-box">
+                <form method="GET" style="display:flex; gap:10px; flex-wrap:wrap;">
+
+                    <select name="tipo" required>
+                        <option value="">Filtrar</option>
+                        <option value="dia">Por día</option>
+                        <option value="semana">Por semana</option>
+                        <option value="mes">Por mes</option>
+                    </select>
+
+                    <input type="date" name="fecha">
+
+                    <button class="btn-filtrar">
+                        <i class="fa-solid fa-filter"></i> Filtrar
+                    </button>
+
+                    <a href="/bitacoras/" class="btn-limpiar">
+                        Limpiar
+                    </a>
+
+                </form>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Fecha</th><th>Hora</th><th>KM Inicial</th>
+                        <th>KM Final</th><th>Asunto</th><th>Vehículo</th><th>Conductor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bitacoras %}
+                    <tr>
+                        <td>{{ b.numero }}</td>
+                        <td>{{ b.fecha_salida }}</td>
+                        <td>{{ b.hora_salida }}</td>
+                        <td>{{ b.kilometraje_inicial }}</td>
+                        <td>{{ b.kilometraje_final }}</td>
+                        <td>{{ b.asunto }}</td>
+                        <td>{{ b.vehiculo.matricula }}</td>
+                        <td>{{ b.conductor.nombre }} {{ b.conductor.primerApell }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align:center;">No hay bitácoras registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div id="busqueda" class="card seccion">
+            <h2>Buscar Bitácora</h2>
+            
+            <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 25px;">
+                <input type="number" id="buscar_id" placeholder="Ingrese ID de bitácora..." 
+                       style="max-width: 300px; margin-bottom: 0; padding: 12px; border: 1px solid #ddd; border-radius: 8px;">
+                
+                <button class="btn" onclick="buscarBitacora()" 
+                        style="height: 45px; display: flex; align-items: center; gap: 8px; background-color: #6b5b95 !important; color: white !important; border: none !important; padding: 0 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                    <i class="fa-solid fa-magnifying-glass"></i> Buscar
+                </button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Fecha</th><th>Hora</th><th>KM Inicial</th>
+                        <th>KM Final</th><th>Asunto</th><th>Vehículo</th><th>Conductor</th>
+                    </tr>
+                </thead>
+                <tbody id="resultado_busqueda">
+                    <tr><td colspan="8" style="text-align: center;">Ingrese un ID para buscar resultados</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="ranking" class="card seccion">
+            <h2>Ranking de Vehículos</h2>
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Marca</th><th>Modelo</th><th>Viajes Totales</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in ranking %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ r.vehiculo__marca__nombre }}</td>
+                        <td>{{ r.vehiculo__modelo__nombre }}</td>
+                        <td>{{ r.total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <canvas id="grafica"></canvas>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    // Función para cambiar entre pestañas
+    function mostrar(seccion){
+        document.querySelectorAll(".seccion").forEach(s => s.classList.remove("active"));
+        document.getElementById(seccion).classList.add("active");
+    }
+
+    // Función de búsqueda 
+    function buscarBitacora(){
+        let id = document.getElementById("buscar_id").value;
+        if(!id) return;
+
+        fetch(`/buscar_bitacora/?id=${id}`)
+        .then(res => res.json())
+        .then(data => {
+            let tabla = document.getElementById("resultado_busqueda");
+            if(data.error){
+                tabla.innerHTML = "<tr><td colspan='8' style='color:red; text-align:center;'>Bitácora no encontrada</td></tr>";
+                return;
+            }
+            tabla.innerHTML = `
+                <tr>
+                    <td>${data.numero}</td>
+                    <td>${data.fecha}</td>
+                    <td>${data.hora}</td>
+                    <td>${data.km_inicial}</td>
+                    <td>${data.km_final}</td>
+                    <td>${data.asunto}</td>
+                    <td>${data.vehiculo}</td>
+                    <td>${data.conductor}</td>
+                </tr>`;
+        });
+    }
+
+    // Gráfica 
+    const labels = [{% for r in ranking %}"{{ r.vehiculo__modelo__nombre }}",{% endfor %}];
+    const dataValues = [{% for r in ranking %}{{ r.total }},{% endfor %}];
+
+    new Chart(document.getElementById('grafica'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Número de Viajes',
+                data: dataValues,
+                backgroundColor: '#6b5b95',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+</script>
+
+</body>
+</html>

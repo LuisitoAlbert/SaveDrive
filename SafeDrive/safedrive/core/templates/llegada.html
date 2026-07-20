@@ -1,0 +1,241 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <title>Registro de Llegada</title>
+    <link rel="stylesheet" href="{% static 'menu.css' %}">
+    <link rel="stylesheet" href="{% static 'llegada.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+<div class="logo-container">
+<img src="{% static 'img/sf.png' %}">
+<span>Safe Drive</span>
+</div>
+
+<nav>
+    <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+        <i class="fa-solid fa-house"></i> Inicio
+    </a>
+
+    <a href="/pre_salida/" class="{% if '/pre_salida/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-file-pen"></i> Pre-registro de Salida
+    </a>
+
+    <a href="/salida/" class="{% if '/salida/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Registro de Salida
+    </a>
+
+    <a href="/llegada/" class="{% if '/llegada/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Registro de Llegada
+    </a>
+
+    <a href="/bitacoras/" class="{% if '/bitacoras/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-book"></i> Consulta de Bitácoras
+    </a>
+
+    <a href="/reportes/" class="{% if '/reportes/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-chart-line"></i> Reportes
+    </a>
+
+    <a href="/vehiculos/" class="{% if '/vehiculos/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-car"></i> Vehículos
+    </a>
+
+    <a href="/usuarios/" class="{% if '/usuarios/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-users-gear"></i> Usuarios
+    </a>
+
+    <a href="/conductores/" class="{% if '/conductores/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-id-card"></i> Conductores
+    </a>
+
+    <a href="/mantenimiento/" class="{% if '/mantenimiento/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-screwdriver-wrench"></i> Mantenimiento
+    </a>
+</nav>
+</aside>
+
+<main class="content">
+
+<a href="/logout/" class="logout-top">Cerrar Sesión</a>
+
+<h1>Registro de Llegada de Vehículos</h1>
+
+<!-- FORM -->
+<div class="card">
+<h2>Registrar Llegada</h2>
+{% if error %}
+<div style="color:red; margin-bottom:10px; font-weight:bold;">
+    {{ error }}
+</div>
+{% endif %}
+<form method="POST" onsubmit="return validarFormulario()">
+{% csrf_token %}
+
+<div class="form-grid">
+
+<div>
+<label>Bitácora</label>
+<select name="bitacora" id="bitacora" required>
+<option value="">Selecciona</option>
+{% for b in bitacoras %}
+<option value="{{ b.numero }}" 
+        data-km="{{ b.kilometraje_inicial }}" 
+        data-hora="{{ b.hora_salida }}"
+        data-fecha="{{ b.fecha_salida|default:'' }}">
+{{ b.conductor.nombre }} {{ b.conductor.primerApell }} {{ b.conductor.segApell }}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<div>
+<label>Kilometraje Final</label>
+<input type="number" name="km_final" id="km_final" required min="1"
+value="{{ datos.km_final|default:'' }}">
+</div>
+
+<div>
+<label>Fecha de Entrada</label>
+<input type="date" name="fecha_entrada" id="fecha_entrada" required
+value="{{ datos.fecha_entrada|default:'' }}">
+</div>
+
+<div>
+<label>Hora de Llegada</label>
+<input type="time" name="hora_entrada" id="hora_entrada" required
+value="{{ datos.hora_entrada|default:'' }}">
+</div>
+
+<div style="grid-column: span 2;">
+<label>Observaciones</label>
+<textarea name="observaciones" id="observaciones" rows="3">{{ datos.observaciones|default:'' }}</textarea>
+</div>
+
+</div>
+
+<button class="btn">Registrar Llegada</button>
+</form>
+
+</div>
+
+<!-- HISTORIAL -->
+<div class="card">
+<h2>Historial de Llegadas</h2>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Km Inicial</th>
+<th>Km Final</th>
+<th>Total Km</th>
+<th>Hora Salida</th>
+<th>Hora Llegada</th>
+<th>Observaciones</th>
+</tr>
+</thead>
+
+<tbody>
+{% for b in historial %}
+<tr>
+<td>{{ b.numero }}</td>
+<td>{{ b.kilometraje_inicial }}</td>
+<td>{{ b.kilometraje_final }}</td>
+<td>{{ b.km_total }}</td>
+<td>{{ b.hora_salida }}</td>
+<td>{{ b.hora_entrada }}</td>
+<td>{{ b.observaciones }}</td>
+</tr>
+{% endfor %}
+</tbody>
+
+</table>
+
+</div>
+
+</main>
+</div>
+
+<!-- VALIDACIONES -->
+<script>
+function validarFormulario(){
+
+let bitacora = document.getElementById("bitacora");
+let kmFinal = document.getElementById("km_final").value;
+let fecha = document.getElementById("fecha_entrada").value;
+let horaEntrada = document.getElementById("hora_entrada").value;
+
+if(bitacora.value === ""){
+    alert("Selecciona una bitácora");
+    return false;
+}
+
+let option = bitacora.options[bitacora.selectedIndex];
+
+let kmInicial = option.getAttribute("data-km");
+let horaSalida = option.getAttribute("data-hora");
+
+if(!kmFinal || kmFinal <= 0){
+    alert("Ingresa un kilometraje válido");
+    return false;
+}
+
+if(parseInt(kmFinal) < parseInt(kmInicial)){
+    alert("El kilometraje final no puede ser menor al inicial");
+    return false;
+}
+
+let ahora = new Date();
+
+let hoy = ahora.getFullYear() + "-" +
+    String(ahora.getMonth() + 1).padStart(2, '0') + "-" +
+    String(ahora.getDate()).padStart(2, '0');
+
+if(fecha < hoy){
+    alert("La fecha no puede ser anterior a hoy");
+    return false;
+}
+
+let fechaSalida = option.getAttribute("data-fecha");
+
+
+    try {
+
+        // separar fecha salida
+        let [yS, mS, dS] = fechaSalida.split("-").map(Number);
+        let [hS, minS] = horaSalida.substring(0,5).split(":").map(Number);
+
+        // separar fecha entrada
+        let [yE, mE, dE] = fecha.split("-").map(Number);
+        let [hE, minE] = horaEntrada.split(":").map(Number);
+
+        // crear fechas reales
+        let salida = new Date(yS, mS - 1, dS, hS, minS);
+        let entrada = new Date(yE, mE - 1, dE, hE, minE);
+
+        if(entrada < salida){
+            alert("La fecha y hora de llegada no puede ser menor a la salida");
+            return false;
+        }
+
+    } catch (e){
+        alert("Error al validar fecha y hora");
+        return false;
+    }
+}
+
+return true;
+}
+</script>
+
+</body>
+</html>

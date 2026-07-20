@@ -1,0 +1,409 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Catálogo de Conductores</title>
+
+<link rel="stylesheet" href="{% static 'menu.css' %}">
+<link rel="stylesheet" href="{% static 'conductores.css' %}">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<style>
+.modal {
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
+}
+.modal-content{
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    width:400px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+<div class="logo-container">
+<img src="{% static 'img/sf.png' %}">
+<span>Safe Drive</span>
+</div>
+
+<nav>
+            <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i> Inicio
+            </a>
+            
+            <a href="/pre_salida/" class="{% if '/pre_salida/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-file-pen"></i> Pre-registro de Salida
+            </a>
+            
+            <a href="/salida/" class="{% if '/salida/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Registro de Salida
+            </a>
+            
+            <a href="/llegada/" class="{% if '/llegada/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Registro de Llegada
+            </a>
+            
+            <a href="/bitacoras/" class="{% if '/bitacoras/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-book"></i> Consulta de Bitácoras
+            </a>
+            
+            <a href="/reportes/" class="{% if '/reportes/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i> Reportes
+            </a>
+            
+            <a href="/vehiculos/" class="{% if '/vehiculos/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-car"></i> Vehículos
+            </a>
+            
+            <a href="/usuarios/" class="{% if '/usuarios/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-users-gear"></i> Usuarios
+            </a>
+            
+            <a href="/conductores/" class="{% if '/conductores/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-id-card"></i> Conductores
+            </a>
+
+            <a href="/mantenimiento/" class="{% if '/mantenimiento/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-screwdriver-wrench"></i> Mantenimiento
+            </a>
+        </nav>
+</aside>
+
+<!-- CONTENIDO -->
+<main class="content">
+
+    <a href="/logout/" class="logout-top">Cerrar Sesión</a>
+
+<h1>Catálogo de Conductores</h1>
+
+<!-- FORMULARIO -->
+<div class="card">
+<h2>Registrar Nuevo Conductor</h2>
+
+<form method="POST" id="formConductor">
+{% csrf_token %}
+
+<div class="form-grid">
+
+<div>
+<label>Nombre</label>
+<input type="text" name="nombre" id="nombre" required>
+</div>
+
+<div>
+<label>Apellido</label>
+<input type="text" name="apellido" id="apellido" required>
+</div>
+
+<div>
+    <label>Segundo Apellido (Opcional)</label>
+    <input type="text" name="segundo_apellido" id="segundo_apellido">
+</div>
+
+<div>
+<label>Tipo de Licencia</label>
+<select name="licencia" required>
+<option>A</option>
+<option>B</option>
+<option>C</option>
+<option>D</option>
+</select>
+</div>
+
+<div>
+<label>Teléfono</label>
+<input type="text" name="telefono" id="telefono" required maxlength="10">
+</div>
+
+<div>
+<label>Estado</label>
+<select name="estado">
+<option>Activo</option>
+<option>Inactivo</option>
+</select>
+</div>
+
+<div>
+<label>Cargo</label>
+<select name="cargo" required>
+    <option value="">Selecciona</option>
+    {% for c in cargos %}
+        <option value="{{ c.id_cargo }}">{{ c.nombre }}</option>
+    {% endfor %}
+</select>
+</div>
+
+</div>
+
+<button class="btn">Registrar Conductor</button>
+</form>
+
+</div>
+
+
+<!-- TABLA -->
+<div class="card">
+<h2>Conductores Registrados</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Nombre</th>
+<th>Licencia</th>
+<th>Teléfono</th>
+<th>Cargo</th>
+<th>Estado</th>
+<th>Acciones</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for c in conductores %}
+<tr>
+<td>{{ c.id_usuario }}</td>
+<td>
+    {{ c.nombre }} {{ c.primerApell }} 
+    {% if c.segApell %} {{ c.segApell }} {% endif %}
+</td>
+<td>{{ c.licencia }}</td>
+<td>{{ c.telefono }}</td>
+
+<td>
+{% if c.cargo %}
+    {{ c.cargo.nombre }}
+{% else %}
+    Sin cargo
+{% endif %}
+</td>
+
+<td>
+{% if c.status == "Inactivo" %}
+<span style="color:red;">{{ c.status }}</span>
+{% else %}
+<span style="color:green;">{{ c.status }}</span>
+{% endif %}
+</td>
+
+<td>
+
+<button class="edit" onclick="abrirModal(
+'{{ c.id_usuario }}',
+'{{ c.nombre }}',
+'{{ c.primerApell }}',
+'{{ c.segApell }}',
+'{{ c.licencia }}',
+'{{ c.telefono }}',
+'{{ c.status }}',
+'{{ c.cargo.id_cargo|default:'' }}'
+)">Editar</button>
+
+{% if c.status != "Inactivo" %}
+<a href="/conductores/eliminar/{{ c.id_usuario }}/">
+<button class="delete">Dar de baja</button>
+</a>
+{% else %}
+<button disabled>Inactivo</button>
+{% endif %}
+
+<button class="history" onclick="verHistorial('{{ c.id_usuario }}','{{ c.nombre }}')">
+Historial
+</button>
+
+</td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+
+</main>
+</div>
+
+
+<!-- MODAL EDITAR -->
+<div id="modalEditar" class="modal">
+<div class="modal-content">
+
+<h2>Editar Conductor</h2>
+
+<form method="POST" action="/conductores/editar/">
+{% csrf_token %}
+
+<input type="hidden" name="id" id="editId">
+
+<label>Nombre</label>
+<input type="text" name="nombre" id="editNombre">
+
+<label>Apellido</label>
+<input type="text" name="apellido" id="editApellido">
+
+<label>Segundo Apellido</label>
+<input type="text" name="segundo_apellido" id="editSegApellido">
+
+<label>Licencia</label>
+<input type="text" name="licencia" id="editLicencia">
+
+<label>Teléfono</label>
+<input type="text" name="telefono" id="editTelefono">
+
+<label>Cargo</label>
+<select name="cargo" id="editCargo">
+{% for c in cargos %}
+<option value="{{ c.id_cargo }}">{{ c.nombre }}</option>
+{% endfor %}
+</select>
+
+<label>Estado</label>
+<select name="estado" id="editEstado">
+<option>Activo</option>
+<option>Inactivo</option>
+</select>
+
+<br><br>
+
+<button class="btn">Guardar</button>
+<button type="button" class="delete" onclick="cerrarModal()">Cancelar</button>
+
+</form>
+
+</div>
+</div>
+
+
+<!-- MODAL HISTORIAL -->
+<div id="modalHistorial" class="modal">
+<div class="modal-content">
+
+<h2>Historial de Viajes</h2>
+
+<p><strong>Conductor:</strong> <span id="histNombre"></span></p>
+
+<ul id="histLista"></ul>
+
+<br>
+
+<button class="btn" onclick="cerrarHistorial()">Cerrar</button>
+
+</div>
+</div>
+
+
+<script>
+
+document.getElementById("formConductor").addEventListener("submit", function(e){
+
+    let errores = [];
+
+    let nombre = document.getElementById("nombre").value.trim();
+    let apellido = document.getElementById("apellido").value.trim();
+    let segundo = document.getElementById("segundo_apellido").value.trim();
+    let telefono = document.getElementById("telefono").value.trim();
+
+    let soloLetras = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/;
+
+    if(!soloLetras.test(nombre)){
+        errores.push("El nombre solo debe contener letras");
+    }
+
+    if(!soloLetras.test(apellido)){
+        errores.push("El apellido solo debe contener letras");
+    }
+
+    if(segundo && !soloLetras.test(segundo)){
+        errores.push("El segundo apellido solo debe contener letras");
+    }
+
+    let soloNumeros = /^[0-9]+$/;
+
+    if(!soloNumeros.test(telefono)){
+        errores.push("El teléfono solo debe contener números");
+    }
+
+    if(telefono.length !== 10){
+        errores.push("El teléfono debe tener 10 dígitos");
+    }
+
+    // VALIDAR CARGO
+    let cargo = document.querySelector("[name='cargo']").value;
+    if(!cargo){
+        errores.push("Selecciona un cargo");
+    }
+
+    if(errores.length > 0){
+        e.preventDefault();
+        alert("Corrige lo siguiente:\n\n" + errores.join("\n"));
+    }
+
+});
+
+function abrirModal(id,nombre,apellido,segApellido,licencia,telefono,estado,cargo){
+
+document.getElementById("modalEditar").style.display="flex";
+
+document.getElementById("editId").value=id;
+document.getElementById("editNombre").value=nombre;
+document.getElementById("editApellido").value=apellido;
+document.getElementById("editSegApellido").value = segApellido;
+document.getElementById("editLicencia").value=licencia;
+document.getElementById("editTelefono").value=telefono;
+document.getElementById("editEstado").value=estado;
+document.getElementById("editCargo").value=cargo;
+
+}
+
+function cerrarModal(){
+document.getElementById("modalEditar").style.display="none";
+}
+
+
+// HISTORIAL REAL
+function verHistorial(id,nombre){
+
+document.getElementById("modalHistorial").style.display="flex";
+document.getElementById("histNombre").innerText = nombre;
+
+fetch(`/conductores/historial/${id}/`)
+.then(res => res.json())
+.then(data => {
+    let lista = document.getElementById("histLista");
+    lista.innerHTML = "";
+
+    data.forEach(item=>{
+        let li = document.createElement("li");
+        li.textContent = item;
+        lista.appendChild(li);
+    });
+});
+
+}
+
+function cerrarHistorial(){
+document.getElementById("modalHistorial").style.display="none";
+}
+
+</script>
+
+</body>
+</html>

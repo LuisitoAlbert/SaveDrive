@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+    <meta charset="UTF-8">
+    <title>Registro de Salida</title>
+
+    <link rel="stylesheet" href="{% static 'menu.css' %}">
+    <link rel="stylesheet" href="{% static 'salida.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+<div class="logo-container">
+<img src="{% static 'img/sf.png' %}">
+<span>Safe Drive</span>
+</div>
+
+<nav>
+    <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+        <i class="fa-solid fa-house"></i> Inicio
+    </a>
+    
+    <a href="/pre_salida/" class="{% if '/pre_salida/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-file-pen"></i> Pre-registro de Salida
+    </a>
+    
+    <a href="/salida/" class="{% if '/salida/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Registro de Salida
+    </a>
+    
+    <a href="/llegada/" class="{% if '/llegada/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Registro de Llegada
+    </a>
+    
+    <a href="/bitacoras/" class="{% if '/bitacoras/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-book"></i> Consulta de Bitácoras
+    </a>
+    
+    <a href="/reportes/" class="{% if '/reportes/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-chart-line"></i> Reportes
+    </a>
+    
+    <a href="/vehiculos/" class="{% if '/vehiculos/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-car"></i> Vehículos
+    </a>
+    
+    <a href="/usuarios/" class="{% if '/usuarios/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-users-gear"></i> Usuarios
+    </a>
+    
+    <a href="/conductores/" class="{% if '/conductores/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-id-card"></i> Conductores
+    </a>
+
+    <a href="/mantenimiento/" class="{% if '/mantenimiento/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-screwdriver-wrench"></i> Mantenimiento
+    </a>
+</nav>
+</aside>
+
+<main class="content">
+
+<a href="/logout/" class="logout-top">Cerrar Sesión</a>
+
+<h1>Registro de Salida de Vehículos</h1>
+
+<!-- FORM -->
+<div class="card">
+<h2>Registrar Salida</h2>
+
+<form method="POST" onsubmit="return validarFormulario()">
+{% csrf_token %}
+
+<div class="form-grid">
+
+<div>
+<label>Bitácora</label>
+<select name="bitacora" id="bitacora" required onchange="cargarDatos()">
+<option value="">Selecciona</option>
+{% for b in bitacoras %}
+<option value="{{ b.numero }}"
+data-conductor="{{ b.conductor.nombre }} {{ b.conductor.primerApell }} {{ b.conductor.segApell }}"
+data-km="{{ b.kilometraje_inicial }}">
+{{ b.conductor.nombre }} {{ b.conductor.primerApell }} {{ b.conductor.segApell }}
+</option>
+{% endfor %}
+</select>
+</div>
+
+<div>
+<label>Kilometraje Inicial</label>
+<input type="number" name="km" id="km" readonly>
+</div>
+
+<div>
+<label>Hora de Salida</label>
+<input type="time" name="hora" id="hora" required>
+</div>
+
+<div>
+<label>Conductor</label>
+<input type="text" id="conductor" readonly>
+</div>
+
+</div>
+
+<button class="btn">Registrar Salida</button>
+</form>
+</div>
+
+<div class="card">
+<h2>Acompañantes</h2>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Nombre</th>
+</tr>
+</thead>
+
+<tbody id="tablaAcompanantes">
+<tr><td colspan="2">Selecciona una bitácora</td></tr>
+</tbody>
+
+</table>
+</div>
+
+</main>
+</div>
+
+<script>
+
+
+
+function validarFormulario() {
+
+let bitacora = document.getElementById("bitacora").value;
+let hora = document.getElementById("hora").value;
+let km = document.getElementById("km").value;
+
+if (bitacora === "") {
+    alert("Selecciona una bitácora");
+    return false;
+}
+
+if (hora === "") {
+    alert("Ingresa la hora de salida");
+    return false;
+}
+
+if (km === "" || parseInt(km) <= 0) {
+    alert("Kilometraje inválido");
+    return false;
+}
+
+
+
+return true;
+}
+
+
+function cargarDatos(){
+
+let select = document.getElementById("bitacora");
+let option = select.options[select.selectedIndex];
+let id = select.value;
+
+if(!id){
+    document.getElementById("tablaAcompanantes").innerHTML =
+    "<tr><td colspan='2'>Selecciona una bitácora</td></tr>";
+    return;
+}
+
+document.getElementById("conductor").value = option.getAttribute("data-conductor");
+document.getElementById("km").value = option.getAttribute("data-km");
+
+fetch(`/salida/acompanantes/${id}/`)
+.then(res => {
+    if(!res.ok){
+        throw new Error("Error en servidor");
+    }
+    return res.json();
+})
+.then(data => {
+
+let tabla = document.getElementById("tablaAcompanantes");
+tabla.innerHTML = "";
+
+if(data.length === 0){
+    tabla.innerHTML = "<tr><td colspan='2'>Sin acompañantes</td></tr>";
+    return;
+}
+
+data.forEach(a => {
+tabla.innerHTML += `<tr>
+<td>${a.id}</td>
+<td>${a.nombre}</td>
+</tr>`;
+});
+
+})
+.catch(error => {
+    console.error(error);
+    document.getElementById("tablaAcompanantes").innerHTML =
+    "<tr><td colspan='2'>Error al cargar datos</td></tr>";
+});
+
+}
+
+</script>
+
+</body>
+</html>

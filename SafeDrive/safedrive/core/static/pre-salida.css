@@ -1,0 +1,116 @@
+.card {
+    background: white !important;
+    border-radius: 15px !important;
+    padding: 30px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+    margin-bottom: 30px !important;
+}
+
+h2 {
+    font-size: 20px !important;
+    color: #4a3f6b !important;
+    margin-bottom: 20px !important;
+    border-bottom: 2px solid #f4f7f9 !important;
+    padding-bottom: 10px !important;
+}
+
+
+.form-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 20px !important;
+    margin-bottom: 25px !important;
+}
+
+.form-grid div {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.form-grid label {
+    font-weight: 600 !important;
+    margin-bottom: 8px !important;
+    color: #555 !important;
+    font-size: 14px !important;
+}
+
+
+input,
+select,
+textarea {
+    width: 100% !important;
+    padding: 12px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 8px !important;
+    background-color: #fafafa !important;
+    font-size: 14px !important;
+    transition: border-color 0.3s !important;
+}
+
+input:focus,
+select:focus {
+    border-color: #6b5b95 !important;
+    outline: none !important;
+}
+
+
+select[multiple] {
+    height: auto !important;
+    min-height: 100px !important;
+}
+
+
+table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-top: 10px !important;
+}
+
+th {
+    text-align: left !important;
+    padding: 15px !important;
+    background-color: #f8f9fa !important;
+    color: #6b5b95 !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid #eee !important;
+}
+
+td {
+    padding: 15px !important;
+    border-bottom: 1px solid #eee !important;
+    color: #444 !important;
+    font-size: 14px !important;
+}
+
+.btn {
+    background-color: #6b5b95 !important;
+    color: white !important;
+    padding: 12px 25px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+}
+
+.btn:hover {
+    background-color: #574b7d !important;
+}
+
+.edit {
+    background-color: #e8f5e9 !important;
+    color: #2e7d32 !important;
+    padding: 6px 12px !important;
+    border-radius: 6px !important;
+    border: none !important;
+    cursor: pointer !important;
+    margin-right: 5px !important;
+}
+
+.delete {
+    background-color: #ffebee !important;
+    color: #c62828 !important;
+    padding: 6px 12px !important;
+    border-radius: 6px !important;
+    border: none !important;
+    cursor: pointer !important;
+}

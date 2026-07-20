@@ -1,0 +1,252 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Catálogo de Usuarios</title>
+
+<link rel="stylesheet" href="{% static 'menu.css' %}">
+<link rel="stylesheet" href="{% static 'usuarios.css' %}">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+<div class="logo-container">
+<img src="{% static 'img/sf.png' %}">
+<span>Safe Drive</span>
+</div>
+
+<nav>
+    <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+        <i class="fa-solid fa-house"></i> Inicio
+    </a>
+    
+    <a href="/pre_salida/" class="{% if '/pre_salida/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-file-pen"></i> Pre-registro de Salida
+    </a>
+    
+    <a href="/salida/" class="{% if '/salida/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Registro de Salida
+    </a>
+    
+    <a href="/llegada/" class="{% if '/llegada/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Registro de Llegada
+    </a>
+    
+    <a href="/bitacoras/" class="{% if '/bitacoras/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-book"></i> Consulta de Bitácoras
+    </a>
+    
+    <a href="/reportes/" class="{% if '/reportes/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-chart-line"></i> Reportes
+    </a>
+    
+    <a href="/vehiculos/" class="{% if '/vehiculos/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-car"></i> Vehículos
+    </a>
+    
+    <a href="/usuarios/" class="{% if '/usuarios/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-users-gear"></i> Usuarios
+    </a>
+    
+    <a href="/conductores/" class="{% if '/conductores/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-id-card"></i> Conductores
+    </a>
+
+    <a href="/mantenimiento/" class="{% if '/mantenimiento/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-screwdriver-wrench"></i> Mantenimiento
+    </a>
+</nav>
+</aside>
+
+<!-- CONTENIDO -->
+<main class="content">
+
+    <a href="/logout/" class="logout-top">Cerrar Sesión</a>
+
+<h1>Catálogo de Usuarios</h1>
+
+<!-- FORM -->
+<div class="card">
+<h2>Registrar Usuario</h2>
+
+<form method="POST">
+{% csrf_token %}
+
+<div class="form-grid">
+
+<div>
+<label>Username</label>
+<input type="text" name="username" required>
+</div>
+
+<div>
+<label>Password</label>
+<input type="password" name="password" required>
+</div>
+
+<div>
+<label>Empleado</label>
+<select name="empleado" required>
+<option value="">Selecciona</option>
+{% for e in empleados %}
+<option value="{{ e.id_usuario }}">{{ e.nombre }} {{ e.primerApell }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div>
+<label>Rol</label>
+<select name="rol" required>
+<option value="">Selecciona</option>
+{% for r in roles %}
+<option value="{{ r.id_rol }}">{{ r.nombre }}</option>
+{% endfor %}
+</select>
+</div>
+
+<div>
+<label>Estado</label>
+<select name="estado">
+<option value="activo">Activo</option>
+<option value="inactivo">Inactivo</option>
+</select>
+</div>
+
+</div>
+
+<button class="btn">Registrar Usuario</button>
+</form>
+
+</div>
+
+<!-- TABLA -->
+<div class="card">
+<h2>Usuarios Registrados</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Username</th>
+<th>Empleado</th>
+<th>Rol</th>
+<th>Estado</th>
+<th>Acciones</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for u in usuarios %}
+<tr>
+<td>{{ u.id_usuario_login }}</td>
+<td>{{ u.username }}</td>
+<td>{{ u.empleado.nombre }} {{ u.empleado.primerApell }}</td>
+<td>{{ u.rol.nombre }}</td>
+
+<td>
+{% if u.estado == "inactivo" %}
+<span style="color:red;">{{ u.estado }}</span>
+{% else %}
+<span style="color:green;">{{ u.estado }}</span>
+{% endif %}
+</td>
+
+<td>
+
+<button class="edit" onclick="abrirModal(
+    '{{ u.id_usuario_login }}',
+    '{{ u.username }}',
+    '{{ u.estado }}',
+    '{{ u.rol.id_rol }}',
+    '{{ u.empleado.id_usuario }}'
+)">Editar</button>
+
+<a href="/usuarios/eliminar/{{ u.id_usuario_login }}/">
+<button class="delete">Dar de baja</button>
+</a>
+
+</td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+</div>
+
+</main>
+</div>
+
+<!-- MODAL -->
+<div id="modalEditar" class="modal">
+<div class="modal-content">
+
+<h2>Modificar Usuario</h2>
+
+<form method="POST" action="/usuarios/editar/">
+{% csrf_token %}
+
+<input type="hidden" name="id" id="editId">
+
+<label>Username</label>
+<input type="text" name="username" id="editUsername">
+
+<label>Rol</label>
+<select name="rol" id="editRol">
+{% for r in roles %}
+<option value="{{ r.id_rol }}">{{ r.nombre }}</option>
+{% endfor %}
+</select>
+
+<label>Empleado</label>
+<select name="empleado" id="editEmpleado">
+{% for e in empleados %}
+<option value="{{ e.id_usuario }}">{{ e.nombre }} {{ e.primerApell }}</option>
+{% endfor %}
+</select>
+
+<label>Estado</label>
+<select name="estado" id="editEstado">
+<option value="activo">Activo</option>
+<option value="inactivo">Inactivo</option>
+</select>
+
+<br><br>
+
+<button class="btn">Guardar</button>
+<button type="button" class="delete" onclick="cerrarModal()">Cancelar</button>
+
+</form>
+
+</div>
+</div>
+
+<script>
+function abrirModal(id, username, estado, rol, empleado){
+
+document.getElementById("editId").value = id;
+document.getElementById("editUsername").value = username;
+document.getElementById("editEstado").value = estado;
+document.getElementById("editRol").value = rol;
+document.getElementById("editEmpleado").value = empleado;
+
+document.getElementById("modalEditar").style.display = "flex";
+}
+
+function cerrarModal(){
+document.getElementById("modalEditar").style.display = "none";
+}
+</script>
+
+</body>
+</html>

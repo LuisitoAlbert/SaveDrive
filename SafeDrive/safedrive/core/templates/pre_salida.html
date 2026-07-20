@@ -1,0 +1,404 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Pre-Registro de Salida</title>
+    <link rel="stylesheet" href="{% static 'menu.css' %}">
+    <link rel="stylesheet" href="{% static 'pre-salida.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo-container">
+            <img src="{% static 'img/sf.png' %}">
+            <span>SafeDrive</span>
+        </div>
+
+<nav>
+
+    <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+        <i class="fa-solid fa-house"></i> Inicio
+    </a>
+    <a href="/pre_salida/" class="{% if '/pre_salida/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-file-pen"></i> Pre-registro de Salida
+    </a>
+    <a href="/salida/" class="{% if '/salida/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Registro de Salida
+    </a>
+    <a href="/llegada/" class="{% if '/llegada/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Registro de Llegada
+    </a>
+    <a href="/bitacoras/" class="{% if '/bitacoras/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-book"></i> Consulta de Bitácoras
+    </a>
+    <a href="/reportes/" class="{% if '/reportes/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-chart-line"></i> Reportes
+    </a>
+    <a href="/vehiculos/" class="{% if '/vehiculos/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-car"></i> Vehículos
+    </a>
+    <a href="/usuarios/" class="{% if '/usuarios/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-users-gear"></i> Usuarios
+    </a>
+    <a href="/conductores/" class="{% if '/conductores/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-id-card"></i> Conductores
+    </a>
+    <a href="/mantenimiento/" class="{% if '/mantenimiento/' in request.path %}active{% endif %}">
+        <i class="fa-solid fa-screwdriver-wrench"></i> Mantenimiento
+    </a>
+
+</nav>
+
+
+
+    </aside>
+
+
+
+    <main class="content">
+
+
+
+        <a href="/logout/" class="logout-top">Cerrar Sesión</a>
+
+
+
+        <h1>Pre-Registro de Salida</h1>
+
+
+
+        <div class="card">
+
+            <h2>Pre-Registrar Salida</h2>
+
+            {% if error %}
+
+            <div style="color:red; margin-bottom:10px;">
+
+                {{ error }}
+
+            </div>
+
+            {% endif %}
+
+
+
+<form method="POST" id="formSalida">
+    {% csrf_token %}
+
+    <div class="form-grid">
+
+        <div>
+            <label>Conductor</label>
+            <select name="conductor" id="conductor" required>
+                <option value="">Selecciona</option>
+                {% for c in conductores %}
+                    {% if c.id_usuario != request.session.empleado_id %}
+                        <option value="{{ c.id_usuario }}">
+                            {{ c.nombre }} {{ c.primerApell }}
+                        </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Vehículo</label>
+            <select name="vehiculo" required>
+                <option value="">Selecciona</option>
+                {% for v in vehiculos %}
+                <option value="{{ v.id_vehiculo }}">{{ v.marca }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Fecha de Salida</label>
+            <input type="date" name="fecha" id="fecha" required>
+        </div>
+
+        <div>
+            <label>Destino</label>
+
+            <div style="display:flex; gap:10px;">
+                <select name="lugar" id="lugarSelect" required style="flex:1;">
+                    <option value="">Selecciona</option>
+                    {% for l in lugares %}
+                    <option value="{{ l.codigo }}">{{ l.nombre }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="button" onclick="abrirModalLugar()" class="btn">
+                    +
+                </button>
+            </div>
+        </div>
+
+        <div>
+            <label>Kilometraje Inicial</label>
+            <input type="number" name="km" id="km" required>
+        </div>
+
+        <div>
+            <label>Autoriza</label>
+            <input type="text" value="{{ request.session.usuario }}" readonly>
+        </div>
+
+        <div>
+            <label>Asunto</label>
+            <input type="text" name="asunto" id="asunto" required>
+        </div>
+
+        <div>
+            <label>Combustible de salida</label>
+            <select name="litros" required>
+                <option value="">Selecciona</option>    
+                <option value="lleno">Tanque lleno</option>
+                <option value="3/4">3/4 de tanque</option>
+                <option value="1/2">1/2 tanque</option>
+                <option value="1/4">1/4 de tanque</option>
+            </select>
+        </div>
+
+        <div style="grid-column: span 2;">
+            <label>Pasajeros</label>
+
+            <select name="pasajeros" id="pasajeros" multiple size="5">
+                {% for e in conductores %}
+                    {% if e.id_usuario != request.session.empleado_id %}
+                        <option value="{{ e.id_usuario }}">
+                            {{ e.nombre }} {{ e.primerApell }}
+                        </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+
+            <small>Usa CTRL para seleccionar varios</small>
+        </div>
+
+    </div>
+
+    <button class="btn">Registrar Pre-Salida</button>
+</form>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <h2>Salidas Programadas</h2>
+
+
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Conductor</th>
+
+                        <th>Vehículo</th>
+
+                        <th>Fecha</th>
+
+                        <th>Destino</th>
+
+                        <th>Acciones</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for b in bitacoras %}
+
+                    <tr>
+
+                        <td>{{ b.conductor.nombre }}</td>
+
+                        <td>{{ b.vehiculo.matricula }}</td>
+
+                        <td>{{ b.fecha_salida }}</td>
+
+                        <td>{{ b.lugar_visita.nombre }}</td>
+
+                        <td>
+
+
+
+
+
+                            <a href="/pre_salida/eliminar/{{ b.numero }}/">
+
+                                <button class="delete">Cancelar</button>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+
+    </main>
+
+</div>
+
+<div id="modalLugar" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center;">
+
+    <div style="background:white; padding:20px; border-radius:10px; width:300px;">
+        <h3>Nuevo Lugar</h3>
+
+        <input type="text" id="nuevoNombre" placeholder="Nombre"><br><br>
+        <input type="text" id="nuevoCalle" placeholder="Calle"><br><br>
+        <input type="text" id="nuevoNumero" placeholder="Número"><br><br>
+        <input type="text" id="nuevoColonia" placeholder="Colonia"><br><br>
+
+        <button onclick="guardarLugar()" class="btn">Guardar</button>
+        <button onclick="cerrarModalLugar()">Cancelar</button>
+    </div>
+</div>
+<script>
+function abrirModalLugar(){
+    document.getElementById("modalLugar").style.display = "flex";
+}
+
+function cerrarModalLugar(){
+    document.getElementById("modalLugar").style.display = "none";
+}
+
+function guardarLugar(){
+
+    const nombre = document.getElementById("nuevoNombre").value.trim();
+    const calle = document.getElementById("nuevoCalle").value.trim();
+    const numero = document.getElementById("nuevoNumero").value.trim();
+    const colonia = document.getElementById("nuevoColonia").value.trim();
+
+    let errores = [];
+
+    if(!nombre) errores.push("El nombre es obligatorio");
+    if(!calle) errores.push("La calle es obligatoria");
+    if(!numero) errores.push("El número es obligatorio");
+    if(!colonia) errores.push("La colonia es obligatoria");
+
+    if(errores.length > 0){
+        alert("Corrige lo siguiente:\n\n" + errores.join("\n"));
+        return;
+    }
+
+    fetch("/crear-lugar/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            nombre: nombre,
+            calle: calle,
+            numero: numero,
+            colonia: colonia
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        if(data.success){
+
+            let select = document.getElementById("lugarSelect");
+
+            let option = document.createElement("option");
+            option.value = data.id;
+            option.text = data.nombre;
+
+            select.appendChild(option);
+            select.value = data.id;
+
+            cerrarModalLugar();
+        }else{
+            alert(data.error || "Error al guardar");
+        }
+    });
+}
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("formSalida");
+    const conductorSelect = document.getElementById("conductor");
+    const pasajerosSelect = document.getElementById("pasajeros");
+
+    const fechaInput = document.getElementById("fecha");
+    const hoy = new Date();
+    const fechaLocal = hoy.getFullYear() + "-" +
+        String(hoy.getMonth() + 1).padStart(2, '0') + "-" +
+        String(hoy.getDate()).padStart(2, '0');
+
+    fechaInput.setAttribute("min", fechaLocal);
+
+    conductorSelect.addEventListener("change", function () {
+        let conductorId = this.value;
+
+        for (let option of pasajerosSelect.options) {
+            option.disabled = false;
+
+            if (option.value === conductorId) {
+                option.disabled = true;
+                option.selected = false;
+            }
+        }
+    });
+
+    form.addEventListener("submit", function (e) {
+
+        let errores = [];
+
+        const conductor = conductorSelect.value;
+        const vehiculo = document.querySelector("[name='vehiculo']").value;
+        const fecha = fechaInput.value;
+        const lugar = document.querySelector("[name='lugar']").value;
+        const km = document.getElementById("km").value;
+        const asunto = document.getElementById("asunto").value;
+        const litros = document.querySelector("[name='litros']").value;
+
+        if (!conductor) errores.push("Selecciona un conductor");
+        if (!vehiculo) errores.push("Selecciona un vehículo");
+        if (!fecha) errores.push("Selecciona una fecha");
+        if (!lugar) errores.push("Selecciona un destino");
+
+        if (!km || km <= 0) {
+            errores.push("El kilometraje debe ser mayor a 0");
+        }
+
+        if (!asunto || asunto.length < 5) {
+            errores.push("El asunto debe tener al menos 5 caracteres");
+        }
+
+        if (!litros) errores.push("Selecciona el combustible");
+
+        if (fecha < fechaLocal) {
+            errores.push("La fecha no puede ser anterior a hoy");
+        }
+
+        if (errores.length > 0) {
+            e.preventDefault();
+            alert(" Corrige lo siguiente:\n\n" + errores.join("\n"));
+        }
+    });
+
+});
+</script>

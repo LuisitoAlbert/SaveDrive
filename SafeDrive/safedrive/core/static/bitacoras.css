@@ -1,0 +1,230 @@
+h1 {
+    font-size: 26px !important;
+    color: #333 !important;
+    margin-bottom: 25px !important;
+    font-weight: 700 !important;
+}
+
+.opciones {
+    display: flex !important;
+    gap: 12px !important;
+    margin-bottom: 25px !important;
+}
+
+.opciones .btn {
+    background-color: #f0edf7 !important;
+    color: #6b5b95 !important;
+    border: 1.5px solid #6b5b95 !important;
+    padding: 10px 24px !important;
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+}
+
+.opciones .btn:hover {
+    background-color: #6b5b95 !important;
+    color: white !important;
+    transform: translateY(-2px) !important;
+}
+
+.card {
+    background: white !important;
+    border-radius: 15px !important;
+    padding: 25px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+    margin-bottom: 30px !important;
+    border: none !important;
+}
+
+.seccion {
+    display: none !important;
+}
+
+.seccion.active {
+    display: block !important;
+    animation: fadeIn 0.4s ease forwards !important;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-top: 15px !important;
+}
+
+
+#lista,
+#busqueda,
+#ranking {
+    overflow-x: auto !important;
+}
+
+th {
+    text-align: left !important;
+    padding: 14px !important;
+    background-color: #f8f9fa !important;
+    color: #6b5b95 !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    border-bottom: 2px solid #eee !important;
+    white-space: nowrap !important;
+}
+
+td {
+    padding: 14px !important;
+    border-bottom: 1px solid #eee !important;
+    font-size: 14px !important;
+    color: #444 !important;
+    white-space: nowrap !important;
+}
+
+tr:hover {
+    background-color: #f9f8ff !important;
+}
+
+#buscar_id {
+    padding: 12px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 8px !important;
+    width: 250px !important;
+    margin-right: 10px !important;
+    outline: none !important;
+}
+
+#buscar_id:focus {
+    border-color: #6b5b95 !important;
+    box-shadow: 0 0 0 3px rgba(107, 91, 149, 0.1) !important;
+}
+
+
+canvas {
+    max-width: 100% !important;
+    margin: 20px auto !important;
+    display: block !important;
+}
+
+
+#busqueda div:first-of-type {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+
+#buscar_id {
+    max-width: 300px !important;
+    margin-bottom: 0 !important;
+}
+
+
+#busqueda .btn {
+    background-color: #6b5b95 !important;
+    color: white !important;
+    padding: 10px 20px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: background 0.3s ease !important;
+    height: 43px;
+}
+
+#busqueda .btn:hover {
+    background-color: #574b7d !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 🔹 CONTENEDOR DE FILTRO */
+.filtro-box {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+/* 🔹 SELECT */
+.filtro-box select {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.filtro-box select:focus {
+    border-color: #6b5b95;
+    box-shadow: 0 0 0 3px rgba(107, 91, 149, 0.1);
+}
+
+/* 🔹 INPUT DATE */
+.filtro-box input {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    outline: none;
+}
+
+.filtro-box input:focus {
+    border-color: #6b5b95;
+    box-shadow: 0 0 0 3px rgba(107, 91, 149, 0.1);
+}
+
+/* 🔹 BOTÓN FILTRAR */
+.btn-filtrar {
+    background: linear-gradient(135deg, #6b5b95, #8e7cc3);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-filtrar:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(107, 91, 149, 0.25);
+}
+
+/* 🔹 BOTÓN LIMPIAR */
+.btn-limpiar {
+    background: transparent;
+    color: #6b5b95;
+    border: 1.5px solid #6b5b95;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-limpiar:hover {
+    background: #6b5b95;
+    color: white;
+}
+
+/* 🔹 EFECTO ACTIVO EN BOTONES SUPERIORES */
+.opciones .btn.active {
+    background-color: #6b5b95 !important;
+    color: white !important;
+    box-shadow: 0 4px 10px rgba(107, 91, 149, 0.2);
+}

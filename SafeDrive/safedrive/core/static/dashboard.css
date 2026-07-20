@@ -1,0 +1,108 @@
+/* --- CONTENEDOR DE TARJETAS --- */
+.cards {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important;
+    gap: 25px !important;
+    padding: 20px 0 !important;
+}
+
+/* --- ESTILO BASE DE LAS TARJETAS --- */
+.card {
+    background: white !important;
+    border-radius: 15px !important;
+    padding: 25px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+    transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* --- TARJETA DE BIENVENIDA --- */
+.card.welcome {
+    grid-column: 1 / -1 !important;
+    background: linear-gradient(135deg, #6b5b95 0%, #4a3f6b 100%) !important;
+    color: white !important;
+    margin-bottom: 10px !important;
+}
+
+.card.welcome h1 {
+    color: white !important;
+    font-size: 26px !important;
+    margin-bottom: 8px !important;
+}
+
+/* --- ENCABEZADO DE LA TARJETA (ICONO + TÍTULO) --- */
+.card-header {
+    display: flex !important;
+    align-items: center !important; /* Alinea verticalmente al centro */
+    gap: 15px !important;         /* Espacio entre icono y texto */
+    margin-bottom: 15px !important;
+}
+
+/* --- DISEÑO DE LOS ICONOS --- */
+.card-icon {
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px !important;   /* Evita que se encoja */
+    background-color: #f3f0ff !important;
+    border-radius: 12px !important; /* Cuadrado redondeado para este estilo */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.3s ease !important;
+}
+
+.card-icon i {
+    font-size: 22px !important;
+    color: #6b5b95 !important;
+}
+
+
+.card.option:hover .card-icon {
+    background-color: #6b5b95 !important;
+}
+
+.card.option:hover .card-icon i {
+    color: white !important;
+}
+
+
+.card.option h3 {
+    font-size: 18px !important;
+    color: #333 !important;
+    font-weight: 700 !important;
+    margin: 0 !important; 
+    text-align: left !important;
+}
+
+
+.card.option p {
+    font-size: 14px !important;
+    color: #666 !important;
+    line-height: 1.5 !important;
+    margin-bottom: 20px !important;
+    text-align: left !important;
+    flex-grow: 1 !important;
+}
+
+
+.btn {
+    align-self: flex-start !important; 
+    background-color: #6b5b95 !important;
+    color: white !important;
+    padding: 10px 25px !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    transition: background 0.3s ease !important;
+}
+
+.btn:hover {
+    background-color: #56497a !important;
+}

@@ -1,0 +1,159 @@
+/* --- TÍTULOS Y ESTRUCTURA --- */
+h1 {
+    font-size: 26px !important;
+    color: #333 !important;
+    margin-bottom: 25px !important;
+    font-weight: 700 !important;
+}
+
+/* --- TARJETAS (CARDS) --- */
+.card {
+    background: white !important;
+    border-radius: 15px !important;
+    padding: 25px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+    margin-bottom: 30px !important;
+}
+
+.card h2 {
+    font-size: 18px !important;
+    color: #6b5b95 !important;
+    margin-bottom: 20px !important;
+    border-bottom: 2px solid #f0edf7 !important;
+    padding-bottom: 10px !important;
+}
+
+/* --- FORMULARIO GRID --- */
+.form-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
+    gap: 20px !important;
+    margin-bottom: 20px !important;
+}
+
+label {
+    display: block !important;
+    font-weight: 600 !important;
+    color: #555 !important;
+    font-size: 13px !important;
+    margin-bottom: 8px !important;
+}
+
+input, select {
+    width: 100% !important;
+    padding: 12px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    outline: none !important;
+    transition: all 0.3s ease !important;
+}
+
+input:focus, select:focus {
+    border-color: #6b5b95 !important;
+    box-shadow: 0 0 0 3px rgba(107, 91, 149, 0.1) !important;
+}
+
+/* --- BOTONES --- */
+.btn {
+    background-color: #6b5b95 !important;
+    color: white !important;
+    border: none !important;
+    padding: 12px 25px !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: background 0.3s ease !important;
+}
+
+.btn:hover {
+    background-color: #574b7d !important;
+}
+
+button.delete {
+    background-color: #e74c3c !important;
+    color: white !important;
+    border: none !important;
+    padding: 8px 15px !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-size: 12px !important;
+}
+
+button.delete:hover {
+    background-color: #c0392b !important;
+}
+
+/* Botón Editar genérico */
+td button:not(.delete) {
+    background-color: #f0edf7 !important;
+    color: #6b5b95 !important;
+    border: 1px solid #6b5b95 !important;
+    padding: 6px 12px !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    font-weight: 600 !important;
+    margin-right: 5px !important;
+}
+
+/* --- TABLAS --- */
+table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+}
+
+th {
+    text-align: left !important;
+    padding: 15px !important;
+    background-color: #f8f9fa !important;
+    color: #6b5b95 !important;
+    font-size: 13px !important;
+    border-bottom: 2px solid #eee !important;
+}
+
+td {
+    padding: 15px !important;
+    border-bottom: 1px solid #eee !important;
+    font-size: 14px !important;
+    color: #444 !important;
+}
+
+tr:hover {
+    background-color: #f9f8ff !important;
+}
+
+/* --- ESTILOS DEL MODAL --- */
+#modalEditar {
+    z-index: 1000 !important;
+    backdrop-filter: blur(4px) !important;
+}
+
+#modalEditar > div {
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
+    animation: slideUp 0.3s ease-out !important;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#modalEditar h2 {
+    color: #6b5b95 !important;
+    margin-top: 0 !important;
+}
+
+#modalEditar form label {
+    margin-top: 15px !important;
+}
+
+/* Botón cancelar del modal */
+#modalEditar button[type="button"] {
+    background: #eee !important;
+    color: #666 !important;
+    border: none !important;
+    padding: 12px 20px !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    margin-left: 10px !important;
+}

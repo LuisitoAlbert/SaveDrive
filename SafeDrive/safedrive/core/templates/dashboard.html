@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Inicio - Safe Drive</title>
+    <link rel="stylesheet" href="{% static 'menu.css' %}">
+    <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo-container">
+            <img src="/static/img/sf.png" alt="Logo Safe Drive">
+            <span>Safe Drive</span>
+        </div>
+
+
+
+        <nav>
+            <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i> Inicio
+            </a>
+            
+            <a href="/pre_salida/" class="{% if '/pre_salida/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-file-pen"></i> Pre-registro de Salida
+            </a>
+            
+            <a href="/salida/" class="{% if '/salida/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Registro de Salida
+            </a>
+            
+            <a href="/llegada/" class="{% if '/llegada/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Registro de Llegada
+            </a>
+            
+            <a href="/bitacoras/" class="{% if '/bitacoras/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-book"></i> Consulta de Bitácoras
+            </a>
+            
+            <a href="/reportes/" class="{% if '/reportes/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i> Reportes
+            </a>
+            
+            <a href="/vehiculos/" class="{% if '/vehiculos/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-car"></i> Vehículos
+            </a>
+            
+            <a href="/usuarios/" class="{% if '/usuarios/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-users-gear"></i> Usuarios
+            </a>
+            
+            <a href="/conductores/" class="{% if '/conductores/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-id-card"></i> Conductores
+            </a>
+
+            <a href="/mantenimiento/" class="{% if '/mantenimiento/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-screwdriver-wrench"></i> Mantenimiento
+            </a>
+        </nav>
+
+
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="content">
+
+       <a href="/logout/" class="logout-top">Cerrar Sesión</a>
+
+        <div class="card welcome">
+            <h1>Bienvenido a Safe Drive</h1>
+            <h2>Usuario: {{ usuario.username }}</h2>
+            <p>Rol: {{ usuario.rol.nombre }}</p>
+
+            <p>
+                Sistema de control y gestión de entradas y salidas de vehículos,
+                pasajeros y bitácoras para una administración segura y organizada.
+            </p>
+        </div>
+
+        <div class="cards">
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-file-signature"></i></div>
+        <h3>Pre-registro de Salida</h3>
+        <p>Autoriza y registra la información previa a la salida de los vehículos.</p>
+        <a href="/pre_salida/" class="btn">Acceder</a>
+    </div>
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></div>
+        <h3>Registro de Salida</h3>
+        <p>Genera la bitácora oficial de salida del vehículo.</p>
+        <a href="/salida/" class="btn">Acceder</a>
+    </div>
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-arrow-right-to-bracket"></i></div>
+        <h3>Registro de Llegada</h3>
+        <p>Completa la bitácora con datos de llegada y cálculos automáticos.</p>
+        <a href="/llegada/" class="btn">Acceder</a>
+    </div>
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-book-open"></i></div>
+        <h3>Consulta de Bitácoras</h3>
+        <p>Búsqueda y consulta por fechas, vehículos o responsables.</p>
+        <a href="/bitacoras/" class="btn">Acceder</a>
+    </div>
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <h3>Reportes</h3>
+        <p>Visualizar datos generales de reportes diarios, semanales y mensuales.</p>
+        <a href="/reportes/" class="btn">Acceder</a>
+    </div>
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-truck-pickup"></i></div>
+        <h3>Catálogo de Vehículos</h3>
+        <p>Alta, baja y modificación de los vehículos del sistema.</p>
+        <a href="/vehiculos/" class="btn">Acceder</a>
+    </div>
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-user-gear"></i></div>
+        <h3>Catálogo de Usuarios</h3>
+        <p>Gestión de usuarios autorizados del sistema.</p>
+        <a href="/usuarios/" class="btn">Acceder</a>
+    </div>
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-id-card-clip"></i></div>
+        <h3>Catálogo de Conductores</h3>
+        <p>Registro y control de los conductores autorizados.</p>
+        <a href="/conductores/" class="btn">Acceder</a>
+    </div>
+
+    <div class="card option">
+        <div class="card-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        <h3>Mantenimiento</h3>
+        <p>Control y seguimiento del mantenimiento vehicular    .</p>
+        <a href="/mantenimiento/" class="btn">Acceder</a>
+    </div>
+
+</div>
+
+</body>
+</html>
